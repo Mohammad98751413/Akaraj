@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>لوت‌باکس</title>
+<meta name="claude:search" content="نمونه‌ی اپ مسابقه‌ی کاستوم روم فری‌فایر. بازیکن ثبت‌نام می‌کند، ورودی را از کیف پول می‌پردازد و آیدی و رمز روم را می‌بیند. پنل ادمین برای ساخت مسابقه و ثبت برنده دارد. ظاهر تیره و موبایلی دارد؛ شبیه اپ‌های تورنمنت بازی.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12161d">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f1ec;--card:#fff;--ink:#1a1d24;--mute:#6b7280;--line:#e2dfd7;--acc:#e8890c;--accink:#fff;--ok:#12805c;--bad:#c0392b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161d;--card:#1b212b;--ink:#eef0f4;--mute:#97a0b0;--line:#2a323f;--acc:#ffb020;--accink:#1a1300;--ok:#3ddc97;--bad:#ff7b6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12161d;--card:#1b212b;--ink:#eef0f4;--mute:#97a0b0;--line:#2a323f;--acc:#ffb020;--accink:#1a1300;--ok:#3ddc97;--bad:#ff7b6b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.7}
+.app{max-width:480px;margin:0 auto;padding:16px 16px 96px}
+h1{font-size:22px;font-weight:800;margin:4px 0 2px}
+h2{font-size:17px;margin:20px 0 8px}
+.sub{color:var(--mute);font-size:13px;margin:0 0 14px}
+.demo{background:var(--card);border:1px dashed var(--acc);border-radius:10px;padding:8px 12px;font-size:12px;color:var(--mute);margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.prize{font-size:24px;font-weight:800;color:var(--acc)}
+.tag{font-size:12px;color:var(--mute)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:10px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 16px;font-weight:600;background:var(--acc);color:var(--accink)}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:4px 0 10px}
+label{font-size:13px;color:var(--mute)}
+.room{background:var(--bg);border:1px solid var(--ok);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px}
+.room b{direction:ltr;unicode-bidi:embed;color:var(--ok)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:flex;width:100%;max-width:480px}
+nav button{flex:1;background:none;color:var(--mute);border-radius:0;padding:14px 4px;font-size:14px}
+nav button.on{color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:9}
+.big{font-size:32px;font-weight:800}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<nav><div id="nav"></div></nav>
+<script>
+const KEY="ffcustom_v1";
+const fmt=n=>n.toLocaleString("fa-IR")+" تومان";
+const rid=()=>String(Math.floor(1e9+Math.random()*9e9));
+let S={tab:"matches",me:{name:"",ff:"",bal:0},matches:[
+ {id:1,title:"کاستوم شبانه (سولو)",time:"امشب ۲۲:۰۰",fee:1000,cap:48,players:[],roomId:"4821937560",pass:"nj7421",prize:30000,done:false,winner:""},
+ {id:2,title:"کاستوم اسکواد",time:"فردا ۲۰:۳۰",fee:2000,cap:24,players:[],roomId:"7730018245",pass:"sq5530",prize:35000,done:false,winner:""}
+],toast:""};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}
+S.toast="";
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function say(t){S.toast=t;render();setTimeout(()=>{S.toast="";render()},2200)}
+function set(tab){S.tab=tab;render()}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function profile(){
+ const n=document.getElementById("pn").value.trim(),f=document.getElementById("pf").value.trim();
+ if(!n||!/^\d{6,12}$/.test(f))return say("نام و آیدی عددی فری‌فایر (۶ تا ۱۲ رقم) را وارد کنید");
+ S.me.name=n;S.me.ff=f;save();say("پروفایل ذخیره شد");
+}
+function charge(a){S.me.bal+=a;save();say("کیف پول شارژ شد (آزمایشی)")}
+function join(id){
+ const m=S.matches.find(x=>x.id==id);
+ if(!S.me.ff)return say("اول پروفایل را کامل کنید"),set("wallet");
+ if(S.me.bal<m.fee)return say("موجودی کافی نیست"),set("wallet");
+ if(m.players.length>=m.cap)return say("ظرفیت پر است");
+ S.me.bal-=m.fee;m.players.push({name:S.me.name,ff:S.me.ff});save();say("ثبت‌نام شد. آیدی روم را ببینید");
+}
+function addMatch(){
+ const g=i=>document.getElementById(i).value.trim();
+ const fee=+g("af"),cap=+g("ac");
+ if(!g("at")||!g("ad")||!fee||!cap)return say("همه‌ی فیلدها را پر کنید");
+ const prize=Math.floor(fee*cap*0.8);
+ S.matches.unshift({id:Date.now(),title:g("at"),time:g("ad"),fee,cap,players:[],roomId:rid(),pass:Math.random().toString(36).slice(2,8),prize,done:false,winner:""});
+ save();say("مسابقه ساخته شد");
+}
+function pay(id){
+ const m=S.matches.find(x=>x.id==id),sel=document.getElementById("w"+id).value;
+ if(!sel)return say("برنده را انتخاب کنید");
+ m.done=true;m.winner=sel;
+ if(sel===S.me.ff)S.me.bal+=m.prize;
+ save();say("برنده ثبت شد و جایزه واریز شد");
+}
+function matchesView(){
+ let h='<h1>مسابقه‌های کاستوم</h1><p class="sub">ثبت‌نام کن، آیدی روم را بگیر، بازی کن.</p>';
+ S.matches.forEach(m=>{
+  const joined=m.players.some(p=>p.ff===S.me.ff&&S.me.ff);
+  const pct=Math.round(m.players.length/m.cap*100);
+  h+=`<div class="card"><div class="row"><b>${esc(m.title)}</b><span class="tag">${esc(m.time)}</span></div>
+  <div class="row" style="margin-top:6px"><div><div class="tag">جایزه</div><div class="prize">${fmt(m.prize)}</div></div>
+  <div style="text-align:left"><div class="tag">ورودی</div><b>${fmt(m.fee)}</b></div></div>
+  <div class="bar"><i style="width:${pct}%"></i></div>
+  <div class="row"><span class="tag">${m.players.length.toLocaleString("fa-IR")} از ${m.cap.toLocaleString("fa-IR")} نفر</span>
+  ${m.done?'<span class="tag">تمام شد</span>':joined?'<span class="tag" style="color:var(--ok)">ثبت‌نام کرده‌اید</span>':`<button onclick="join(${m.id})">ثبت‌نام</button>`}</div>
+  ${joined&&!m.done?`<div class="room">آیدی روم: <b>${m.roomId}</b><br>رمز: <b>${m.pass}</b></div>`:""}
+  ${m.done?`<div class="tag" style="margin-top:8px">برنده: ${esc(m.winner)}</div>`:""}</div>`;
+ });
+ return h;
+}
+function walletView(){
+ return `<h1>کیف پول</h1><p class="sub">موجودی فقط برای ورودی مسابقه‌ها خرج می‌شود.</p>
+ <div class="card"><div class="tag">موجودی</div><div class="big">${fmt(S.me.bal)}</div>
+ <div class="chips" style="margin-top:10px"><button onclick="charge(1000)">+۱۰۰۰</button><button onclick="charge(2000)">+۲۰۰۰</button><button onclick="charge(5000)">+۵۰۰۰</button></div>
+ <p class="tag">در نسخه‌ی واقعی اینجا به درگاه پرداخت وصل می‌شود.</p></div>
+ <h2>پروفایل بازیکن</h2><div class="card">
+ <label>نام داخل بازی</label><input id="pn" value="${esc(S.me.name)}">
+ <label>آیدی عددی فری‌فایر</label><input id="pf" inputmode="numeric" dir="ltr" value="${esc(S.me.ff)}">
+ <button onclick="profile()">ذخیره پروفایل</button></div>`;
+}
+function adminView(){
+ let h=`<h1>پنل ادمین</h1><p class="sub">مسابقه بساز و برنده را ثبت کن.</p>
+ <div class="card"><label>عنوان</label><input id="at" placeholder="کاستوم جمعه">
+ <label>زمان</label><input id="ad" placeholder="جمعه ۲۱:۰۰">
+ <label>ورودی (تومان)</label><input id="af" inputmode="numeric" value="1000">
+ <label>ظرفیت</label><input id="ac" inputmode="numeric" value="48">
+ <p class="tag">جایزه ۸۰٪ از مجموع ورودی‌ها حساب می‌شود و بقیه کارمزد شماست.</p>
+ <button onclick="addMatch()">ساخت مسابقه</button></div><h2>ثبت نتیجه</h2>`;
+ S.matches.filter(m=>!m.done).forEach(m=>{
+  h+=`<div class="card"><b>${esc(m.title)}</b><div class="tag">${m.players.length.toLocaleString("fa-IR")} بازیکن</div>
+  <select id="w${m.id}"><option value="">انتخاب برنده</option>${m.players.map(p=>`<option value="${esc(p.ff)}">${esc(p.name)} (${esc(p.ff)})</option>`).join("")}</select>
+  <button class="ghost" onclick="pay(${m.id})">ثبت برنده و واریز جایزه</button></div>`;
+ });
+ return h;
+}
+function render(){
+ const v=S.tab==="matches"?matchesView():S.tab==="wallet"?walletView():adminView();
+ document.getElementById("app").innerHTML=`<div class="demo">نسخه‌ی آزمایشی: پرداخت و واریز واقعی نیست و داده‌ها فقط روی همین گوشی می‌ماند.</div>`+v+(S.toast?`<div class="toast">${esc(S.toast)}</div>`:"");
+ document.getElementById("nav").innerHTML=[["matches","مسابقه‌ها"],["wallet","کیف پول"],["admin","ادمین"]].map(t=>`<button class="${S.tab===t[0]?"on":""}" onclick="set('${t[0]}')">${t[1]}</button>`).join("");
+}
+render();
+</script>
+</body>
+</html>
