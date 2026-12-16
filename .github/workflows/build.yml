@@ -1,4 +1,4 @@
-name: akaraj-apk
+name: akaraj apk
 on:
   workflow_dispatch:
 jobs:
@@ -33,5 +33,5 @@ jobs:
           ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: lootbox-apk
+          name: akaraj-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
