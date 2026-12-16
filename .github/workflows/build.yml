@@ -1,4 +1,4 @@
-name: Build APK
+name: akaraj-apk
 on:
   workflow_dispatch:
 jobs:
@@ -25,7 +25,7 @@ jobs:
         run: |
           npm init -y
           npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          npx cap init Lootbox com.lootbox.app --web-dir www
+          npx cap init Akaraj com.akaraj.app --web-dir www
           npx cap add android
           npx cap sync android
           cd android
